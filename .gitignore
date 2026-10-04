@@ -1,0 +1,6 @@
+node_modules/
+deck/slide-*.jpg
+.claude/
+shots/full.png
+shots/panels.png
+.DS_Store

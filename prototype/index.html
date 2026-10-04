@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogiMesh — Packet-Switched Logistics</title>
+<style>
+  :root {
+    --bg: #0a1017; --panel: #111a24; --panel2: #16212e; --line: #223245; --text: #e6edf5; --mute: #8aa0b6;
+    --central: #f2a33a; --mesh: #2dd4bf; --bad: #ff5d6c; --good: #5ee08a; --road: #66758a; --amr: #4d8fd6; --air: #9b8cff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 14px 16px 28px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 10px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--mesh); }
+  .tag { color: var(--mute); font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+  .grp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-right: 12px; border-right: 1px solid var(--line); }
+  .grp:last-child { border-right: 0; padding-right: 0; }
+  .grp > label { color: var(--mute); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; font: inherit; cursor: pointer; }
+  button:hover { border-color: #3a5573; background: #1b2a3b; }
+  button.primary { background: #0f6d63; border-color: #1b9c8e; font-weight: 600; }
+  button.primary:hover { background: #13857a; }
+  button.warn { border-color: #6b2f38; } button.warn:hover { background: #3a1d24; border-color: var(--bad); }
+  button.on { background: #3a1d24; border-color: var(--bad); color: #ffb3bb; }
+  select, input[type=range] { accent-color: var(--mesh); }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  .val { color: var(--text); min-width: 38px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .phead { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); gap: 10px; }
+  .phead b { font-size: 16px; } .phead small { color: var(--mute); }
+  .panel.central .phead b { color: var(--central); } .panel.mesh .phead b { color: var(--mesh); }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+  .pill.ok { color: var(--good); border-color: #1f5a37; } .pill.bad { color: #ffb3bb; border-color: var(--bad); background: #3a1d24; }
+  canvas.world { display: block; width: 100%; height: auto; background: radial-gradient(1200px 600px at 50% 40%, #0f1a26, #0a1118); cursor: crosshair; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); }
+  .kpi { padding: 10px 12px; border-right: 1px solid var(--line); min-width: 0; }
+  .kpi:last-child { border-right: 0; }
+  .kpi .n { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .kpi .l { color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+  .central .kpi .n.hl { color: var(--central); } .mesh .kpi .n.hl { color: var(--mesh); }
+  .foot { padding: 7px 14px; border-top: 1px solid var(--line); color: var(--mute); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .lower { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 1000px) { .lower { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--mute); font-weight: 600; }
+  canvas#chart { width: 100%; height: 190px; display: block; }
+  #log { height: 190px; overflow: auto; font-size: 12.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  #log div { padding: 2px 0; border-bottom: 1px dashed #1a2735; } #log b { color: var(--text); font-weight: 600; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--mute); font-size: 12px; margin-top: 8px; }
+  .legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; }
+  #caption { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(10,16,23,.94); border: 1px solid var(--mesh); color: var(--text); padding: 12px 20px; border-radius: 12px; font-size: 17px; max-width: min(900px, 92vw); text-align: center; display: none; box-shadow: 0 8px 30px rgba(0,0,0,.5); z-index: 5; }
+  #caption small { display: block; color: var(--mute); font-size: 12px; margin-top: 3px; }
+  .note { color: var(--mute); font-size: 12px; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Logi<span>Mesh</span> <small style="font-weight:400;color:var(--mute);font-size:14px">packet-switched logistics for software-defined fleets</small></h1>
+    <div class="tag">Same parcel stream · same failures · two control planes. Click any hub or link to break it.</div>
+  </header>
+
+  <div class="bar">
+    <div class="grp">
+      <button id="play" class="primary">⏸ Pause</button>
+      <button id="demo">▶ Guided demo</button>
+      <button id="reset">↺ Reset</button>
+      <label>Speed</label>
+      <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option><option value="16">16×</option></select>
+    </div>
+    <div class="grp">
+      <label>Demand</label><input id="rate" type="range" min="0.4" max="2.4" step="0.1" value="1.0"><span class="val" id="rateV">1.0/s</span>
+      <label>Eco weight</label><input id="lam" type="range" min="0" max="0.5" step="0.05" value="0.1"><span class="val" id="lamV">0.10</span>
+      <label>Msg loss</label><input id="loss" type="range" min="0" max="50" step="5" value="0"><span class="val" id="lossV">0%</span>
+    </div>
+    <div class="grp">
+      <label>Break things</label>
+      <button class="warn" id="bLink">✂ Cut a link</button>
+      <button class="warn" id="bHub">⛔ Hub outage</button>
+      <button class="warn" id="bStorm">⛈ Storm (drones grounded)</button>
+      <button class="warn" id="bDisp">🧠 Dispatcher outage</button>
+      <button class="warn" id="bBurst">⚡ Rush +30 parcels</button>
+      <button id="bRestore">✔ Restore all</button>
+    </div>
+    <div class="grp">
+      <label>Overlay</label>
+      <select id="ovl"><option value="">Hub routing tables: off</option><option value="L1">→ Body line</option><option value="L2" selected>→ Paint line</option><option value="L3">→ Assembly A</option><option value="L4">→ Assembly B</option></select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel central">
+      <div class="phead"><div><b>Central planner</b> <small>baseline · global view · replans every 5 s + on every fault</small></div><span class="pill ok" id="dispPill">dispatcher online</span></div>
+      <canvas class="world" id="cv0" width="1000" height="560"></canvas>
+      <div class="kpis" id="k0"></div>
+      <div class="foot"><span id="f0"></span><span>route = full path assigned by the dispatcher</span></div>
+    </section>
+    <section class="panel mesh">
+      <div class="phead"><div><b>LogiMesh</b> <small>no dispatcher · hubs gossip · hop-by-hop forwarding</small></div><span class="pill ok">peer-to-peer</span></div>
+      <canvas class="world" id="cv1" width="1000" height="560"></canvas>
+      <div class="kpis" id="k1"></div>
+      <div class="foot"><span id="f1"></span><span>arrows = each hub's own next hop (overlay)</span></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <div class="card"><h3>Parcels waiting in the network (lower is better)</h3><canvas id="chart" width="1000" height="190"></canvas>
+      <div class="legend"><span><i style="background:var(--central)"></i>Central planner</span><span><i style="background:var(--mesh)"></i>LogiMesh</span><span><i style="background:#ff5d6c55"></i>fault active</span></div></div>
+    <div class="card"><h3>Event log</h3><div id="log"></div>
+      <div class="legend"><span><i style="background:var(--road)"></i>Truck (cap 4)</span><span><i style="background:var(--amr);border-radius:50%"></i>AMR (cap 2)</span><span><i style="background:var(--air);transform:rotate(45deg)"></i>Drone (cap 1)</span></div></div>
+  </div>
+  <div class="note">
+    Software-only simulation. Parcels are packets (destination header, priority, deadline); hubs are routers; trucks, AMRs and drones are links with different speed, capacity and energy cost.
+    LogiMesh = distance-vector gossip (poisoned reverse) + load-aware link cost from each hub's own queues + shortest-path-biased back-pressure forwarding. Every carrier also obeys a local safety shield
+    (dock exclusion, lane headway, round-trip energy reserve, no-fly lock-out). Energy values are relative units from assumed per-mode coefficients, not measurements.
+    Reproduce the benchmark numbers with <code>node bench.js</code>.
+  </div>
+</div>
+<div id="caption"></div>
+
+<script src="logimesh.js"></script>
+<script>
+(function () {
+  const { Duel, GRAPH, MODES } = LogiMesh;
+  const $ = id => document.getElementById(id);
+  const COL = { central: '#f2a33a', mesh: '#2dd4bf', road: '#66758a', amr: '#4d8fd6', air: '#9b8cff', bad: '#ff5d6c' };
+  const KIND = { supplier: '#c58b4a', xdock: '#6aa0d8', yard: '#6aa0d8', gate: '#d8c36a', wh: '#7ec6a3', line: '#e07fa3' };
+  let duel, speed = 4, paused = false, acc = 0, seed = 1, events = [], faultSpans = [], script = null, scriptT = 0, faultOpen = null;
+  const state = { rate: 1.0, lam: 0.1, loss: 0 };
+
+  function fmtT(t) { const s = Math.floor(t); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function log(msg) {
+    const t = duel.tick / 10; events.push({ t, msg });
+    const d = document.createElement('div'); d.innerHTML = '<b>' + fmtT(t) + '</b> ' + msg; $('log').prepend(d);
+  }
+  function build() {
+    duel = new Duel({ seed, rate: state.rate, beta: 3, replan: 50, lambda: state.lam, loss: state.loss });
+    events = []; faultSpans = []; $('log').innerHTML = ''; faultOpen = null; acc = 0;
+    log('Simulation started — healthy network');
+  }
+  function faultsActive() { const w = duel.mesh; return w.storm || !w.dispatcherUp || w.hubs.some(h => !h.up) || w.edges.some(e => e.manualCut); }
+  function trackFault() {
+    const a = faultsActive(), t = duel.tick / 10;
+    if (a && faultOpen === null) { faultOpen = t; faultSpans.push([t, null]); }
+    if (!a && faultOpen !== null) { faultSpans[faultSpans.length - 1][1] = t; faultOpen = null; }
+  }
+  const mid = () => GRAPH.hubs.filter(h => ['xdock', 'yard', 'gate', 'wh'].includes(h.kind)).map(h => h.id);
+  const RED = '<span style="color:#ff8c98">';
+  const act = {
+    link() { const c = duel.mesh.edges.filter(e => !e.manualCut && e.mode !== 'air'); if (!c.length) return; const e = c[Math.floor(Math.random() * c.length)]; duel.each(w => w.setEdgeCut(e.id, true)); log(RED + '✂ link cut</span> ' + e.a.id + '–' + e.b.id + ' (' + MODES[e.mode].name + ')'); },
+    hub() { const c = mid().filter(id => duel.mesh.hubById[id].up); if (!c.length) return; const id = c[Math.floor(Math.random() * c.length)]; duel.each(w => w.setHub(id, false)); log(RED + '⛔ hub down</span> ' + duel.mesh.hubById[id].name); },
+    storm() { const on = !duel.mesh.storm; duel.each(w => w.setStorm(on)); log(on ? RED + '⛈ storm</span> — drones grounded' : 'storm cleared'); },
+    disp() { const up = !duel.central.dispatcherUp; duel.each(w => w.setDispatcher(up)); log(up ? 'dispatcher restored' : RED + '🧠 dispatcher outage</span> — central planner offline (LogiMesh has none to lose)'); },
+    burst() { duel.burst(30); log('⚡ rush order: +30 parcels injected into both networks'); },
+    restore() { duel.each(w => w.clearFailures()); log('<span style="color:#7ee0a0">✔ all faults cleared</span>'); },
+  };
+
+  // ---------- rendering ----------
+  const cv = [$('cv0'), $('cv1')], cx = cv.map(c => c.getContext('2d'));
+  function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.forEach(c => { c.width = 1000 * dpr; c.height = 560 * dpr; }); const ch = $('chart'); ch.width = ch.clientWidth * dpr; ch.height = 190 * dpr; }
+  window.addEventListener('resize', resize);
+
+  function arrow(g, x1, y1, x2, y2, col, w) {
+    const a = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - 9 * Math.cos(a - .45), y2 - 9 * Math.sin(a - .45)); g.lineTo(x2 - 9 * Math.cos(a + .45), y2 - 9 * Math.sin(a + .45)); g.closePath(); g.fill();
+  }
+  function drawWorld(i, w) {
+    const g = cx[i], k = cv[i].width / 1000; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, 1000, 560);
+    if (i === 0) { // dispatcher star
+      const dx = 500, dy = 28;
+      if (w.dispatcherUp) { g.strokeStyle = 'rgba(242,163,58,.10)'; g.lineWidth = 1; w.hubs.forEach(h => { g.beginPath(); g.moveTo(dx, dy + 12); g.lineTo(h.x, h.y); g.stroke(); }); }
+      g.fillStyle = w.dispatcherUp ? 'rgba(242,163,58,.16)' : 'rgba(255,93,108,.2)'; g.strokeStyle = w.dispatcherUp ? COL.central : COL.bad; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(dx - 80, dy - 14, 160, 28, 8); g.fill(); g.stroke();
+      g.fillStyle = w.dispatcherUp ? '#ffd9a0' : '#ffb3bb'; g.font = '600 13px system-ui'; g.textAlign = 'center'; g.fillText(w.dispatcherUp ? 'DISPATCHER · online' : 'DISPATCHER · OFFLINE', dx, dy + 5);
+    } else {
+      g.fillStyle = 'rgba(45,212,191,.85)'; g.font = '600 13px system-ui'; g.textAlign = 'center'; g.fillText('NO DISPATCHER — every hub is a router', 500, 33);
+    }
+    w.edges.forEach(e => { // links
+      g.lineWidth = e.mode === 'road' ? 5 : e.mode === 'amr' ? 3.5 : 2; g.strokeStyle = COL[e.mode]; g.globalAlpha = e.up ? .45 : .9;
+      g.setLineDash(e.mode === 'air' ? [6, 6] : []); if (!e.up) { g.strokeStyle = COL.bad; g.setLineDash([3, 8]); }
+      g.beginPath(); g.moveTo(e.a.x, e.a.y); g.lineTo(e.b.x, e.b.y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      if (!e.up) { g.fillStyle = COL.bad; g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillText('✕', (e.a.x + e.b.x) / 2, (e.a.y + e.b.y) / 2 + 5); }
+    });
+    const od = $('ovl').value; // routing-table overlay: each hub's OWN next hop toward the chosen destination
+    if (od && i === 1) w.hubs.forEach(h => {
+      const nx = h.next[od]; if (!h.up || !nx || h.id === od) return; const t = w.hubById[nx];
+      const dx = t.x - h.x, dy = t.y - h.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nxn = -uy * 5, nyn = ux * 5;
+      arrow(g, h.x + ux * 24 + nxn, h.y + uy * 24 + nyn, t.x - ux * 24 + nxn, t.y - uy * 24 + nyn, 'rgba(45,212,191,.95)', 2.2);
+    });
+    w.hubs.forEach(h => { // hubs with their queues drawn as packets
+      const col = h.up ? KIND[h.kind] : COL.bad, q = h.parcels.length;
+      g.fillStyle = '#0d1620'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(h.x, h.y, 17, 0, 7); g.fill(); g.stroke();
+      if (od === h.id) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(h.x, h.y, 22, 0, 7); g.stroke(); }
+      g.fillStyle = h.up ? '#dce7f3' : '#ffb3bb'; g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillText(h.up ? h.id : '✕', h.x, h.y + 4);
+      g.fillStyle = '#8aa0b6'; g.font = '11px system-ui'; g.fillText(h.name, h.x, h.y + 32);
+      const shown = Math.min(q, 10);
+      for (let n = 0; n < shown; n++) { g.fillStyle = h.parcels[n].prio ? '#ffd166' : '#d6e2ee'; g.fillRect(h.x - 28 + n * 6, h.y - 33, 5, 7); }
+      if (q > 10) { g.fillStyle = '#ffd166'; g.font = '700 11px system-ui'; g.textAlign = 'left'; g.fillText('+' + (q - 10), h.x + 34, h.y - 26); }
+    });
+    w.carriers.forEach(c => { // carriers
+      const e = c.e, moving = c.state === 'moving';
+      const A = moving ? c.from : c.at, B = moving ? c.to : (e.a === c.at ? e.b : e.a);
+      const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const off = 5 * ((moving ? c.from === e.a : c.at === e.a) ? 1 : -1);
+      let x, y;
+      if (moving) { x = A.x + dx * c.pos; y = A.y + dy * c.pos; } else { const slot = 24 + (c.id % 3) * 7; x = A.x + ux * slot; y = A.y + uy * slot; }
+      x += -uy * off; y += ux * off;
+      const loaded = c.cargo.length > 0, col = COL[c.mode];
+      g.globalAlpha = moving ? 1 : .55; g.fillStyle = loaded ? '#fff' : col; g.strokeStyle = col; g.lineWidth = 2;
+      g.save(); g.translate(x, y);
+      if (c.mode === 'road') { g.rotate(Math.atan2(dy, dx)); g.beginPath(); g.roundRect(-8, -4.5, 16, 9, 2); g.fill(); g.stroke(); }
+      else if (c.mode === 'amr') { g.beginPath(); g.arc(0, 0, 5.5, 0, 7); g.fill(); g.stroke(); }
+      else { g.rotate(Math.PI / 4); g.beginPath(); g.rect(-5, -5, 10, 10); g.fill(); g.stroke(); }
+      g.restore();
+      if (loaded && c.cargo.length > 1) { g.fillStyle = '#0a1017'; g.font = '700 9px system-ui'; g.textAlign = 'center'; g.fillText(c.cargo.length, x, y + 3); }
+      if (c.state === 'charging') { g.strokeStyle = '#ffd166'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 9, 0, 7); g.stroke(); }
+      g.globalAlpha = 1;
+    });
+  }
+
+  function kpi(el, w) {
+    const s = w.summary(), L = w.stats.lat, n = Math.min(40, L.length); let rec = 0; for (let j = L.length - n; j < L.length; j++) rec += L[j];
+    const lat = n ? rec / n : 0;
+    const cells = [
+      [s.delivered, 'Delivered', true], [lat ? lat.toFixed(0) + ' s' : '–', 'Avg latency (last 40)', false],
+      [s.late, 'Overdue now', false], [s.backlog, 'Parcels waiting', false], [s.busy.val + '/s', 'Busiest node (' + s.busy.node + ')', false],
+    ];
+    el.innerHTML = cells.map(([v, l, hl], j) => '<div class="kpi"><div class="n ' + (hl ? 'hl' : '') + '" style="' + (j === 2 && s.late > 5 ? 'color:#ff8c98' : '') + '">' + v + '</div><div class="l">' + l + '</div></div>').join('');
+    return s;
+  }
+  function drawChart() {
+    const c = $('chart'), g = c.getContext('2d'), W = c.width, H = c.height, k = W / c.clientWidth;
+    g.clearRect(0, 0, W, H);
+    const S0 = duel.central.series, S1 = duel.mesh.series; if (S0.length < 2) return;
+    const span = 240, tmax = Math.max(span, S0[S0.length - 1].t), t0 = tmax - span;
+    const ymax = Math.max(20, ...S0.map(p => p.backlog), ...S1.map(p => p.backlog)) * 1.1;
+    const X = t => 36 * k + (t - t0) / span * (W - 46 * k), Y = v => H - 22 * k - v / ymax * (H - 34 * k);
+    faultSpans.forEach(([a, b]) => { const e = b === null ? tmax : b; if (e < t0) return; g.fillStyle = 'rgba(255,93,108,.13)'; g.fillRect(X(Math.max(a, t0)), 6 * k, X(e) - X(Math.max(a, t0)), H - 28 * k); });
+    g.strokeStyle = '#223245'; g.fillStyle = '#8aa0b6'; g.lineWidth = 1; g.font = (11 * k) + 'px system-ui'; g.textAlign = 'right';
+    for (let j = 0; j <= 4; j++) { const v = ymax * j / 4, y = Y(v); g.beginPath(); g.moveTo(36 * k, y); g.lineTo(W - 10 * k, y); g.stroke(); g.fillText(Math.round(v), 30 * k, y + 4 * k); }
+    g.textAlign = 'center'; for (let t = Math.ceil(t0 / 60) * 60; t <= tmax; t += 60) g.fillText(fmtT(t), X(t), H - 6 * k);
+    [[S0, COL.central], [S1, COL.mesh]].forEach(([S, col]) => { g.strokeStyle = col; g.lineWidth = 2.2 * k; g.beginPath(); let st = false; S.forEach(p => { if (p.t < t0) return; const x = X(p.t), y = Y(p.backlog); if (!st) { g.moveTo(x, y); st = true; } else g.lineTo(x, y); }); g.stroke(); });
+  }
+
+  function frame(ts) {
+    const dt = Math.min(0.1, (ts - (frame.last || ts)) / 1000); frame.last = ts;
+    if (!paused) {
+      acc += dt * 10 * speed; let n = Math.floor(acc); acc -= n; n = Math.min(n, 400);
+      while (n-- > 0) { duel.step(); trackFault(); if (script) runScript(); }
+    }
+    drawWorld(0, duel.central); drawWorld(1, duel.mesh);
+    if ((frame.n = (frame.n || 0) + 1) % 6 === 0) {
+      const a = kpi($('k0'), duel.central), b = kpi($('k1'), duel.mesh);
+      $('f0').textContent = 'Safety shield: ' + a.violations + ' violations · ' + a.vetoes + ' interventions';
+      $('f1').textContent = 'Safety shield: ' + b.violations + ' violations · ' + b.vetoes + ' interventions';
+      const up = duel.central.dispatcherUp; $('dispPill').textContent = up ? 'dispatcher online' : 'dispatcher OFFLINE'; $('dispPill').className = 'pill ' + (up ? 'ok' : 'bad');
+      $('bDisp').classList.toggle('on', !up); $('bStorm').classList.toggle('on', duel.mesh.storm);
+      drawChart();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- guided demo: scripted story for the jury (sim seconds) ----------
+  const edgeId = (a, b) => duel.mesh.edges.find(x => (x.a.id === a && x.b.id === b) || (x.a.id === b && x.b.id === a)).id;
+  const STORY = [
+    [0, 'Healthy network: both control planes deliver the same stream', 'Parity — LogiMesh is not worse when everything works'],
+    [30, null, null, () => act.burst()],
+    [45, 'Cut two links: both reroute', 'Dispatcher replans globally · LogiMesh hubs re-gossip locally', () => { duel.each(w => { w.setEdgeCut(edgeId('X1', 'GT'), true); w.setEdgeCut(edgeId('GT', 'W1'), true); }); log(RED + '✂ links cut</span> X1–GT and GT–W1'); }],
+    [90, 'Restore, then a storm grounds every drone', 'The fleet loses a whole carrier type — traffic shifts to trucks and AMRs', () => { act.restore(); act.storm(); }],
+    [130, 'Now the dispatcher goes down', 'Central planner has no brain: nothing new gets routed. LogiMesh has nothing to lose.', () => { act.restore(); act.disp(); }],
+    [190, 'Still down — look at the backlog', 'LogiMesh keeps delivering; the central network starves', null],
+    [235, 'Everything restored', 'Central recovers; LogiMesh never stopped', () => act.restore()],
+    [270, null, null, () => stopScript()],
+  ];
+  function runScript() {
+    const t = duel.tick / 10;
+    while (scriptT < STORY.length && STORY[scriptT][0] <= t) { const [, cap, sub, fn] = STORY[scriptT++]; if (fn) fn(); if (cap) caption(cap, sub); }
+  }
+  function caption(t, s) { const c = $('caption'); c.innerHTML = t + (s ? '<small>' + s + '</small>' : ''); c.style.display = 'block'; }
+  function stopScript() { script = null; $('caption').style.display = 'none'; $('demo').textContent = '▶ Guided demo'; }
+
+  // ---------- wiring ----------
+  $('play').onclick = () => { paused = !paused; $('play').textContent = paused ? '▶ Play' : '⏸ Pause'; };
+  $('reset').onclick = () => { seed++; build(); stopScript(); };
+  $('speed').onchange = e => speed = +e.target.value;
+  $('demo').onclick = () => { if (script) { stopScript(); return; } seed++; build(); script = true; scriptT = 0; $('demo').textContent = '■ Stop demo'; $('speed').value = '8'; speed = 8; paused = false; $('play').textContent = '⏸ Pause'; };
+  $('rate').oninput = e => { state.rate = +e.target.value; duel.rate = state.rate; $('rateV').textContent = state.rate.toFixed(1) + '/s'; };
+  $('lam').oninput = e => { state.lam = +e.target.value; duel.each(w => w.p.lambda = state.lam); $('lamV').textContent = state.lam.toFixed(2); };
+  $('loss').oninput = e => { state.loss = +e.target.value / 100; duel.each(w => w.p.loss = state.loss); $('lossV').textContent = e.target.value + '%'; };
+  $('bLink').onclick = act.link; $('bHub').onclick = act.hub; $('bStorm').onclick = act.storm; $('bDisp').onclick = act.disp; $('bBurst').onclick = act.burst; $('bRestore').onclick = act.restore;
+  cv.forEach(c => c.addEventListener('click', ev => {
+    const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 1000, y = (ev.clientY - r.top) / r.height * 560, w = duel.mesh;
+    let best = null, bd = 28; w.hubs.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } });
+    if (best) { const up = !best.up; duel.each(v => v.setHub(best.id, up)); log(up ? 'hub restored: ' + best.name : RED + '⛔ hub down</span> ' + best.name); return; }
+    let be = null; bd = 12; w.edges.forEach(e => { const dx = e.b.x - e.a.x, dy = e.b.y - e.a.y, L2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((x - e.a.x) * dx + (y - e.a.y) * dy) / L2)), d = Math.hypot(e.a.x + t * dx - x, e.a.y + t * dy - y); if (d < bd) { bd = d; be = e; } });
+    if (be) { const cut = !be.manualCut; duel.each(v => v.setEdgeCut(be.id, cut)); log((cut ? RED + '✂ link cut</span> ' : 'link restored ') + be.a.id + '–' + be.b.id); }
+  }));
+  window.__lm = { get duel() { return duel; }, act, setSpeed: s => { speed = s; } }; // handle for testing/recording
+
+  build(); resize();
+  if (location.hash === '#shot') { // deep link used to capture documentation screenshots: fast-forward past a dispatcher outage, then pause
+    for (let i = 0; i < 1900; i++) { if (i === 1300) act.disp(); duel.step(); trackFault(); }
+    paused = true; $('play').textContent = '▶ Play';
+    kpi($('k0'), duel.central); kpi($('k1'), duel.mesh); drawChart();
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+{
+ "config": {
+  "seeds": 10,
+  "simSeconds": 300,
+  "failureWindowS": [
+   60,
+   180
+  ],
+  "base": {
+   "rate": 1,
+   "beta": 3,
+   "replan": 50,
+   "lambda": 0.1
+  }
+ },
+ "scenarios": {
+  "healthy": {
+   "name": "Healthy network",
+   "central": {
+    "delivered": 258.4,
+    "mean": 40.11752959192475,
+    "p95": 63.34000000000001,
+    "ontimePct": 85.50199309910545,
+    "peakBacklog": 54.1,
+    "endBacklog": 42.2,
+    "failWindow": 116,
+    "energyPerParcel": 108.38989049033674,
+    "peakNodeLoad": 85.9,
+    "peakNode": "D",
+    "vetoes": 18.2,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 260.9,
+    "mean": 37.53576214723357,
+    "p95": 65.27000000000001,
+    "ontimePct": 85.63483870679056,
+    "peakBacklog": 51.8,
+    "endBacklog": 39.7,
+    "failWindow": 118.7,
+    "energyPerParcel": 105.06238832161236,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 22.5,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  "links": {
+   "name": "Two links cut (road + AMR)",
+   "central": {
+    "delivered": 255.6,
+    "mean": 44.75487900202377,
+    "p95": 80.32,
+    "ontimePct": 84.01372123583032,
+    "peakBacklog": 59.4,
+    "endBacklog": 45,
+    "failWindow": 106.6,
+    "energyPerParcel": 109.91866341882091,
+    "peakNodeLoad": 87.2,
+    "peakNode": "D",
+    "vetoes": 17.7,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 258.4,
+    "mean": 41.958142583336794,
+    "p95": 78.46000000000001,
+    "ontimePct": 83.69305844655881,
+    "peakBacklog": 55.2,
+    "endBacklog": 42.2,
+    "failWindow": 110.5,
+    "energyPerParcel": 108.18253202893956,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 24.9,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  "hub": {
+   "name": "Plant gate hub outage",
+   "central": {
+    "delivered": 252,
+    "mean": 50.71148976353395,
+    "p95": 93.27000000000001,
+    "ontimePct": 81.55561909934168,
+    "peakBacklog": 67,
+    "endBacklog": 48.6,
+    "failWindow": 95.8,
+    "energyPerParcel": 109.29375248328441,
+    "peakNodeLoad": 88.3,
+    "peakNode": "D",
+    "vetoes": 15.3,
+    "violations": 0,
+    "bounces": 2
+   },
+   "mesh": {
+    "delivered": 255.3,
+    "mean": 48.66831016790293,
+    "p95": 102.03999999999999,
+    "ontimePct": 79.64323885659664,
+    "peakBacklog": 66.9,
+    "endBacklog": 45.3,
+    "failWindow": 97,
+    "energyPerParcel": 109.45901487714703,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 22.2,
+    "violations": 0,
+    "bounces": 3.4
+   }
+  },
+  "storm": {
+   "name": "Storm: all drones grounded",
+   "central": {
+    "delivered": 257.8,
+    "mean": 41.64633580799016,
+    "p95": 65.33000000000001,
+    "ontimePct": 85.40383549762691,
+    "peakBacklog": 56.2,
+    "endBacklog": 42.8,
+    "failWindow": 112.8,
+    "energyPerParcel": 97.46107293857406,
+    "peakNodeLoad": 83.9,
+    "peakNode": "D",
+    "vetoes": 21,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 261.9,
+    "mean": 38.791637989338334,
+    "p95": 65.19,
+    "ontimePct": 86.47624695898348,
+    "peakBacklog": 53.4,
+    "endBacklog": 38.7,
+    "failWindow": 115.4,
+    "energyPerParcel": 96.81782342380691,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 25.7,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  "dispatcher": {
+   "name": "Dispatcher outage",
+   "central": {
+    "delivered": 179.4,
+    "mean": 109.28091033305354,
+    "p95": 192.43000000000004,
+    "ontimePct": 23.065449995229212,
+    "peakBacklog": 155.8,
+    "endBacklog": 121.2,
+    "failWindow": 8,
+    "energyPerParcel": 108.73186696891636,
+    "peakNodeLoad": 202.3,
+    "peakNode": "D",
+    "vetoes": 19.6,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 260.9,
+    "mean": 37.53576214723357,
+    "p95": 65.27000000000001,
+    "ontimePct": 85.63483870679056,
+    "peakBacklog": 51.8,
+    "endBacklog": 39.7,
+    "failWindow": 118.7,
+    "energyPerParcel": 105.06238832161236,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 22.5,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  "compound": {
+   "name": "Compound: dispatcher + gate + storm",
+   "central": {
+    "delivered": 178.8,
+    "mean": 109.81164253427217,
+    "p95": 196.39000000000001,
+    "ontimePct": 23.34170260006254,
+    "peakBacklog": 157,
+    "endBacklog": 121.8,
+    "failWindow": 6.7,
+    "energyPerParcel": 114.81135158236862,
+    "peakNodeLoad": 195.5,
+    "peakNode": "D",
+    "vetoes": 21.4,
+    "violations": 0,
+    "bounces": 22.8
+   },
+   "mesh": {
+    "delivered": 246.5,
+    "mean": 57.51629881250757,
+    "p95": 122.72,
+    "ontimePct": 74.22514106118692,
+    "peakBacklog": 79.8,
+    "endBacklog": 54.1,
+    "failWindow": 83.4,
+    "energyPerParcel": 102.3779573650393,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 21.5,
+    "violations": 0,
+    "bounces": 3.4
+   }
+  },
+  "lossy": {
+   "name": "Lossy network (30% msg loss)",
+   "central": {
+    "delivered": 256.8,
+    "mean": 41.29567161537907,
+    "p95": 64.52,
+    "ontimePct": 84.96581594942336,
+    "peakBacklog": 56,
+    "endBacklog": 43.8,
+    "failWindow": 115.5,
+    "energyPerParcel": 107.55951921794022,
+    "peakNodeLoad": 87.3,
+    "peakNode": "D",
+    "vetoes": 17,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 255.5,
+    "mean": 40.15880456745876,
+    "p95": 75.43,
+    "ontimePct": 83.01310990398422,
+    "peakBacklog": 57,
+    "endBacklog": 45.1,
+    "failWindow": 115.2,
+    "energyPerParcel": 110.3365922869551,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 26.9,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  "lossylinks": {
+   "name": "Lossy (30%) + two links cut",
+   "central": {
+    "delivered": 253.9,
+    "mean": 46.18298325520117,
+    "p95": 84.67999999999999,
+    "ontimePct": 83.35679317867053,
+    "peakBacklog": 60.3,
+    "endBacklog": 46.7,
+    "failWindow": 105,
+    "energyPerParcel": 109.47996701282497,
+    "peakNodeLoad": 89.7,
+    "peakNode": "D",
+    "vetoes": 18.6,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 254.9,
+    "mean": 45.081133148982346,
+    "p95": 89.12,
+    "ontimePct": 81.65777207222216,
+    "peakBacklog": 59.6,
+    "endBacklog": 45.7,
+    "failWindow": 106.7,
+    "energyPerParcel": 111.18912743110468,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 28.6,
+    "violations": 0,
+    "bounces": 0
+   }
+  }
+ },
+ "scaling": [
+  {
+   "fleet": 1,
+   "central": {
+    "delivered": 233,
+    "mean": 38.65160974664868,
+    "p95": 60.58,
+    "ontimePct": 86.27651307291548,
+    "peakBacklog": 47.7,
+    "endBacklog": 34.7,
+    "failWindow": 105.3,
+    "energyPerParcel": 113.51047377566371,
+    "peakNodeLoad": 82.5,
+    "peakNode": "D",
+    "vetoes": 16.1,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 235.1,
+    "mean": 34.915175645780586,
+    "p95": 57.54,
+    "ontimePct": 87.38194245987795,
+    "peakBacklog": 44.9,
+    "endBacklog": 32.6,
+    "failWindow": 108.5,
+    "energyPerParcel": 108.28301948717494,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 21,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  {
+   "fleet": 2,
+   "central": {
+    "delivered": 465.1,
+    "mean": 36.86389869868239,
+    "p95": 54.59000000000001,
+    "ontimePct": 86.53238045613585,
+    "peakBacklog": 84,
+    "endBacklog": 71.6,
+    "failWindow": 210.2,
+    "energyPerParcel": 98.59477281047508,
+    "peakNodeLoad": 141,
+    "peakNode": "D",
+    "vetoes": 151.2,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 473.7,
+    "mean": 32.21248376691271,
+    "p95": 50.17000000000001,
+    "ontimePct": 88.21258503776232,
+    "peakBacklog": 74.5,
+    "endBacklog": 63,
+    "failWindow": 216.1,
+    "energyPerParcel": 96.49442119158792,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 221.4,
+    "violations": 0,
+    "bounces": 0
+   }
+  },
+  {
+   "fleet": 4,
+   "central": {
+    "delivered": 933.5,
+    "mean": 37.594532079248026,
+    "p95": 53.9,
+    "ontimePct": 86.85571562250603,
+    "peakBacklog": 162.8,
+    "endBacklog": 141.4,
+    "failWindow": 413.3,
+    "energyPerParcel": 91.1574430443858,
+    "peakNodeLoad": 260.1,
+    "peakNode": "D",
+    "vetoes": 847.5,
+    "violations": 0,
+    "bounces": 0
+   },
+   "mesh": {
+    "delivered": 942.7,
+    "mean": 35.24879226381612,
+    "p95": 53.35,
+    "ontimePct": 87.66638106851299,
+    "peakBacklog": 156.5,
+    "endBacklog": 132.2,
+    "failWindow": 428.5,
+    "energyPerParcel": 92.01078402104584,
+    "peakNodeLoad": 12,
+    "peakNode": "W1",
+    "vetoes": 1389.3,
+    "violations": 0,
+    "bounces": 0
+   }
+  }
+ ]
+}

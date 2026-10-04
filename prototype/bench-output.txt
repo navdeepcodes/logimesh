@@ -1,0 +1,31 @@
+
+10 seeds x 300s sim, rate 1/s, central replan 5s; failure window 60-180s
+
+scenario                               mode     deliv inWin  mean   p95 ontime% peakBkl endBkl viol
+Healthy network                        central    258   116  40.1    63      86      54     42    0
+Healthy network                        mesh       261   119  37.5    65      86      52     40    0
+Two links cut (road + AMR)             central    256   107  44.8    80      84      59     45    0
+Two links cut (road + AMR)             mesh       258   111  42.0    78      84      55     42    0
+Plant gate hub outage                  central    252    96  50.7    93      82      67     49    0
+Plant gate hub outage                  mesh       255    97  48.7   102      80      67     45    0
+Storm: all drones grounded             central    258   113  41.6    65      85      56     43    0
+Storm: all drones grounded             mesh       262   115  38.8    65      86      53     39    0
+Dispatcher outage                      central    179     8 109.3   192      23     156    121    0
+Dispatcher outage                      mesh       261   119  37.5    65      86      52     40    0
+Compound: dispatcher + gate + storm    central    179     7 109.8   196      23     157    122    0
+Compound: dispatcher + gate + storm    mesh       247    83  57.5   123      74      80     54    0
+Lossy network (30% msg loss)           central    257   116  41.3    65      85      56     44    0
+Lossy network (30% msg loss)           mesh       256   115  40.2    75      83      57     45    0
+Lossy (30%) + two links cut            central    254   105  46.2    85      83      60     47    0
+Lossy (30%) + two links cut            mesh       255   107  45.1    89      82      60     46    0
+
+Scaling (healthy): fleet multiple x, demand scaled with fleet
+fleet mode     deliv  mean ontime% busiest-node msgs/s node
+1     central    233  38.7      86         83 D
+1     mesh       235  34.9      87         12 W1
+2     central    465  36.9      87        141 D
+2     mesh       474  32.2      88         12 W1
+4     central    934  37.6      87        260 D
+4     mesh       943  35.2      88         12 W1
+
+wrote results.json
