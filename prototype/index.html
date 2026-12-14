@@ -309,6 +309,22 @@
     paused = true; $('play').textContent = '▶ Play';
     kpi($('k0'), duel.central); kpi($('k1'), duel.mesh); drawChart();
   }
+  if (location.hash === '#record') { // frame-stepping hook used to render the demo video: starts the guided demo paused, then advances N ticks per call
+    seed++; build(); script = true; scriptT = 0; paused = true; $('demo').textContent = '■ Stop demo'; $('play').textContent = '⏸ Pause'; $('speed').value = '8';
+    window.__rec = {
+      advance(n) { for (let i = 0; i < n; i++) { duel.step(); trackFault(); if (script) runScript(); } this.draw(); return duel.tick; },
+      draw() {
+        drawWorld(0, duel.central); drawWorld(1, duel.mesh);
+        const a = kpi($('k0'), duel.central), b = kpi($('k1'), duel.mesh);
+        $('f0').textContent = 'Safety shield: ' + a.violations + ' violations · ' + a.vetoes + ' interventions';
+        $('f1').textContent = 'Safety shield: ' + b.violations + ' violations · ' + b.vetoes + ' interventions';
+        const up = duel.central.dispatcherUp; $('dispPill').textContent = up ? 'dispatcher online' : 'dispatcher OFFLINE'; $('dispPill').className = 'pill ' + (up ? 'ok' : 'bad');
+        $('bDisp').classList.toggle('on', !up); $('bStorm').classList.toggle('on', duel.mesh.storm);
+        drawChart();
+      },
+    };
+    window.__rec.draw();
+  }
   requestAnimationFrame(frame);
 })();
 </script>

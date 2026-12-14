@@ -1,6 +1,6 @@
 # LogiMesh — packet-switched logistics for software-defined fleets
 
-Team **BondBytes**, Nitte Meenakshi Institute of Technology — KPIT K-Impact 2.0.
+Team **ByteBonds**, Nitte Meenakshi Institute of Technology — KPIT K-Impact 2.0.
 Problem statement: *Decentralized Multi-Agent Coordination for Autonomous Logistics.*
 
 LogiMesh routes parcels the way the internet routes packets. Parcels are packets, hubs are routers,
